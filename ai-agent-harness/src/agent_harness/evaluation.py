@@ -322,6 +322,7 @@ def evaluate(
     cases: tuple[EvaluationCase, ...], samples: tuple[EvaluationSample, ...], *,
     repetitions: int = 1, gates: Gates = Gates(), source: Literal["recorded", "live_api"] = "recorded",
 ) -> EvaluationReport:
+    # Fluxo: ../../docs/flows.md#6-avaliacao-e-regressao
     if not cases or len(cases) > 100 or not 1 <= repetitions <= 10:
         raise HarnessError("invalid_evaluation", "Evaluation size is invalid.")
     by_id = {case.case_id: case for case in cases}

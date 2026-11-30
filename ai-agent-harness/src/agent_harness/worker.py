@@ -102,6 +102,7 @@ class Worker:
         return execution
 
     async def run_once(self) -> Execution | None:
+        # Fluxo: ../../docs/flows.md#4-recuperacao-cancelamento-e-estados
         now = time.monotonic()
         if now >= self._next_queue_observation:
             await self.store.observe_queue(self.tenant_id)

@@ -146,6 +146,7 @@ class ApprovalRepository:
         self, access: Access, identifier: UUID, decision: Literal["approve", "reject"],
         reason: str, expected: int, descriptor: ToolDescriptor,
     ) -> ApprovalRequest:
+        # Fluxo: ../../../docs/flows.md#3-modelo-ferramentas-e-aprovacao
         access.require("approval:decide")
         request = await self.get(access, identifier)
         await self.check_reviewer(access, request)

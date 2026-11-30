@@ -1,0 +1,58 @@
+name: ai-evals-lab
+
+x-app-env: &app-env
+  EVALS_DATABASE_URL: postgresql+psycopg://evals:evals@postgres:5432/evals
+  EVALS_LOG_JSON: "true"
+  EVALS_OPENAI_API_KEY: ${EVALS_OPENAI_API_KEY:-}
+  EVALS_OPENAI_MODEL: ${EVALS_OPENAI_MODEL:-gpt-4o-mini}
+  EVALS_AZURE_OPENAI_ENDPOINT: ${EVALS_AZURE_OPENAI_ENDPOINT:-}
+  EVALS_AZURE_OPENAI_API_KEY: ${EVALS_AZURE_OPENAI_API_KEY:-}
+  EVALS_AZURE_OPENAI_DEPLOYMENT: ${EVALS_AZURE_OPENAI_DEPLOYMENT:-}
+  EVALS_OLLAMA_BASE_URL: ${EVALS_OLLAMA_BASE_URL:-}
+  EVALS_OLLAMA_MODEL: ${EVALS_OLLAMA_MODEL:-llama3.1}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: evals
+      POSTGRES_PASSWORD: evals
+      POSTGRES_DB: evals
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evals -d evals"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # API + web UI. Applies migrations and seeds reference data on startup; does not execute jobs.
+  api:
+    build: .
+    environment:
+      <<: *app-env
+      EVALS_INLINE_WORKER: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Background evaluation worker(s). Scale with: docker compose up --scale worker=3
+  worker:
+    build: .
+    command: ["python", "-m", "evals_lab.worker"]
+    environment:
+      <<: *app-env
+      EVALS_AUTO_MIGRATE: "false"
+      EVALS_SEED_DATA: "false"
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

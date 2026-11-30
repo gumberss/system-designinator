@@ -44,6 +44,11 @@ O baseline usa provedor roteirizado somente nos testes: nao e evidencia de
 qualidade de um LLM real. Veja o [guia de avaliacao](docs/phase-09-evaluation.md).
 A Fase 10 ainda nao foi iniciada.
 
+O projeto tambem inclui um **console web em portugues**, conectado a API
+real e servido em `/console/`: agentes, execucoes, ferramentas, aprovacoes
+e avaliacoes humanas. Nao usa dados ficticios nem exige npm/build.
+Veja [como abrir e autenticar o frontend](docs/console.md).
+
 Stack definida: Python 3.12+, FastAPI, Pydantic, PostgreSQL, Redis,
 OpenTelemetry, pytest e Docker Compose. LangGraph sera adotado somente se
 trouxer beneficio demonstravel para os workflows; nao sera uma dependencia do
@@ -51,6 +56,8 @@ dominio.
 
 ## Documentacao
 
+- [Console web: acesso, autenticacao, telas e limitacoes](docs/console.md)
+- [Desenhos dos fluxos principais e mapa de codigo](docs/flows.md)
 - [Arquitetura, diagramas e decisoes](docs/architecture.md)
 - [Entidades, contratos e API](docs/contracts.md)
 - [Fases, verificacao e operacao](docs/delivery.md)

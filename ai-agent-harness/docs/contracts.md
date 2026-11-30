@@ -134,6 +134,13 @@ e nos guias de [aprovacoes](phase-08-approvals.md#api) e
 A tabela abaixo registra o desenho-alvo. Campos adicionais nao sao prometidos
 pelas respostas atuais. Os DTOs atuais estao em `/openapi.json`.
 
+O [console web](console.md) e servido em `/console/` (arquivos publicos,
+sem dados de tenant). `GET /v1/me` exige autenticacao e membership ativa;
+retorna tenant, subject, role, permissoes efetivas da role, grants de agentes
+e ferramentas, catalogo de modelos configurados e limites do servidor.
+Nao retorna tokens, URLs de conexao nem credenciais. O console usa esse
+contexto para apresentar controles, mas cada endpoint revalida a autorizacao.
+
 Autenticacao: `Authorization: Bearer <JWT>`. Nao existe tenant confiavel em
 header livre ou corpo. Respostas e schemas serao gerados pelo FastAPI/Pydantic,
 com propriedades extras proibidas em comandos.

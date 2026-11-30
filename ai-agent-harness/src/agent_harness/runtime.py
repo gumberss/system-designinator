@@ -202,6 +202,7 @@ class Runtime:
         recovering: bool,
         approval_authorizer: ApprovalAuthorizer | None,
     ) -> None:
+        # Fluxo: ../../docs/flows.md#3-modelo-ferramentas-e-aprovacao
         messages = execution.messages
         loop = asyncio.get_running_loop()
         while True:

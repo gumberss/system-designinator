@@ -42,6 +42,7 @@ agent-harness-eval = "agent_harness.evaluation_cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"agent_harness" = ["console/*.html", "console/*.css", "console/*.js", "console/*.svg"]
 "agent_harness.adapters" = ["*.sql", "*.lua"]
 
 [tool.pytest.ini_options]

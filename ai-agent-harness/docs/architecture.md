@@ -1,5 +1,8 @@
 # Fase 1 - Arquitetura
 
+Para desenhos dos fluxos implementados e referencias diretas ao codigo,
+consulte [Fluxos principais do Agent Harness](flows.md).
+
 ## 1. Objetivo e fronteiras
 
 A plataforma recebe tarefas autenticadas, executa agentes configuraveis,

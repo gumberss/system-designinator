@@ -87,6 +87,7 @@ class WorkflowStore:
             await self._advance(tenant_id, identifier)
 
     async def _advance(self, tenant_id: UUID, identifier: UUID) -> None:
+        # Fluxo: ../../../docs/flows.md#5-workflow-com-varios-agentes
         async with self.store.transaction() as connection:
             cursor = await connection.execute(
                 "SELECT document FROM workflows WHERE tenant_id=%s AND id=%s AND status='running' "

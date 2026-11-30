@@ -30,7 +30,7 @@ class RateLimiter:
     def __init__(self, client: Redis, tenant_limit: int, subject_limit: int) -> None:
         self.client, self.tenant_limit, self.subject_limit = client, tenant_limit, subject_limit
         self.breaker = LocalCircuitBreaker()
-
+    
     async def check(self, identity: Identity) -> None:
         key = "harness:rate:{" + str(identity.tenant_id) + "}"
         subject = hashlib.sha256(identity.subject.encode()).hexdigest()

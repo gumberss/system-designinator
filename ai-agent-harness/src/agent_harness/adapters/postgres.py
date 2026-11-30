@@ -199,6 +199,7 @@ class PostgresStore:
         trace_link: str | None = None,
         managed: bool | None = None,
     ) -> UUID:
+        # Fluxo: ../../../docs/flows.md#2-pedido-e-ciclo-de-execucao
         if (
             principal.tenant_id != agent.tenant_id or agent.id not in principal.allowed_agent_ids
             or not principal.subject.strip()
@@ -526,7 +527,7 @@ class PostgresStore:
             summary = SUMMARY.validate_python(session["summary"]) if session["summary"] else None
             cursor = await connection.execute(
                 "SELECT seq,payload FROM messages WHERE tenant_id=%s AND session_id=%s AND seq>%s ORDER BY seq",
-                (principal.tenant_id, session_id, summary.through_seq if summary else 0),
+                (principal.tenant_id, session_id, summary.t if summary else 0),
             )
             history = tuple(
                 HistoryMessage(number(row, "seq"), MESSAGE.validate_python(row["payload"]))

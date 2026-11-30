@@ -18,6 +18,7 @@ import uvicorn
 from fastapi import Depends, FastAPI, Header, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import Field, ValidationError, field_validator
 from redis.asyncio import Redis
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -33,11 +34,11 @@ from agent_harness.adapters.approvals_postgres import ApprovalRepository
 from agent_harness.adapters.evaluations_postgres import EvaluationRepository
 from agent_harness.evaluation import ExecutionArtifact, HumanEvaluation, HumanEvaluationCreate, EvaluationRubric, RUBRIC
 from agent_harness.audit import execution_metrics
-from agent_harness.domain import Agent, ApprovalPolicy, ApprovalRequest, Contract, Execution, HarnessError, Limits, Status, ToolDefinition
+from agent_harness.domain import Agent, ApprovalPolicy, ApprovalRequest, Contract, Execution, HarnessError, Limits, ModelSelection, Status, ToolDefinition
 from agent_harness.state import HistoryMessage, Summary
 from agent_harness.json_codec import decode_object
 from agent_harness.security import (
-    Access, JWKSClient, ServerConfig, narrowed_limits, validate_result_schema,
+    Access, JWKSClient, ROLE_PERMISSIONS, Role, ServerConfig, narrowed_limits, validate_result_schema,
 )
 from agent_harness.telemetry import failure_category, telemetry, telemetry_environment
 from agent_harness.tools import ToolRegistry
@@ -104,6 +105,17 @@ class ToolRead(Contract):
 
 class SessionRead(Contract):
     id: UUID
+
+
+class CallerRead(Contract):
+    tenant_id: UUID
+    subject: str
+    role: Role
+    permissions: tuple[str, ...]
+    allowed_agents: tuple[UUID, ...]
+    allowed_tools: tuple[str, ...]
+    models: dict[str, ModelSelection]
+    limits: Limits
 
 
 class ContextRead(Contract):
@@ -293,8 +305,14 @@ class RequestBoundary:
                 await problem(400, "invalid_json", correlation)(scope, receive, send)
                 return
 
+        replayed = False
+
         async def replay() -> ASGIMessage:
-            return {"type": "http.request", "body": bytes(body), "more_body": False}
+            nonlocal replayed
+            if not replayed:
+                replayed = True
+                return {"type": "http.request", "body": bytes(body), "more_body": False}
+            return await receive()
 
         async def safe_send(message: ASGIMessage) -> None:
             if message["type"] == "http.response.start":
@@ -304,6 +322,13 @@ class RequestBoundary:
                     (b"x-correlation-id", correlation.encode()), (b"x-content-type-options", b"nosniff"),
                     (b"cache-control", b"no-store"),
                 ] if key not in present)
+                if scope["path"] == "/console" or scope["path"].startswith("/console/"):
+                    headers.extend([
+                        (b"content-security-policy", b"default-src 'self'; script-src 'self'; style-src 'self'; "
+                         b"connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; "
+                         b"frame-ancestors 'none'; form-action 'self'"),
+                        (b"referrer-policy", b"no-referrer"),
+                    ])
                 message["headers"] = headers
             await send(message)
 
@@ -323,6 +348,7 @@ def create_app(
     config: ServerConfig, store: PostgresStore, identity: JWKSClient, limiter: RateLimiter,
     registry: ToolRegistry, *, verify_database: bool = True,
 ) -> FastAPI:
+    # Fluxo: ../../docs/flows.md#2-pedido-e-ciclo-de-execucao
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if verify_database:
@@ -389,6 +415,16 @@ def create_app(
         return RequestAccess(access, repository.store, repository)
 
     Caller: TypeAlias = Annotated[RequestAccess, Depends(authorize)]
+
+    @app.get("/v1/me", response_model=CallerRead)
+    async def me(caller: Caller) -> CallerRead:
+        principal = caller.access.principal
+        return CallerRead(
+            tenant_id=principal.tenant_id, subject=principal.subject, role=caller.access.role,
+            permissions=tuple(sorted(ROLE_PERMISSIONS[caller.access.role])),
+            allowed_agents=tuple(sorted(principal.allowed_agent_ids)),
+            allowed_tools=tuple(sorted(principal.allowed_tools)), models=config.models, limits=config.limits,
+        )
 
     def build_agent(spec: AgentSpec, caller: RequestAccess, identifier: UUID, version: int) -> Agent:
         if any(key not in config.models for key in (spec.model_key, *spec.fallback_keys)):
@@ -680,6 +716,7 @@ def create_app(
             failure_category=failure_category(value.failure.code) if value.failure else None,
         )
 
+    app.mount("/console", StaticFiles(directory=Path(__file__).with_name("console"), html=True), name="console")
     return app
 
 

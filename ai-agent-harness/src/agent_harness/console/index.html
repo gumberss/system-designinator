@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Harness | Console de agentes</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Pular para o conteúdo</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark">H</span><span>harness<span class="brand-sub">AGENT OPERATING SYSTEM</span></span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <div class="workspace"><span class="workspace-icon">↗</span><span>AI Agent Harness<small>Console de operação</small></span><span class="version">09</span></div>
+    <div class="workspace-label">PLATAFORMA</div>
+    <nav aria-label="Navegação principal">
+      <a href="#overview" data-page="overview"><span aria-hidden="true">◫</span>Visão geral</a>
+      <a href="#agents" data-page="agents"><span aria-hidden="true">◇</span>Agentes</a>
+      <a href="#executions" data-page="executions"><span aria-hidden="true">▷</span>Execuções</a>
+      <a href="#tools" data-page="tools"><span aria-hidden="true">⌘</span>Ferramentas</a>
+      <a href="#approvals" data-page="approvals"><span aria-hidden="true">☑</span>Aprovações</a>
+      <a href="#evaluations" data-page="evaluations"><span aria-hidden="true">▥</span>Avaliações</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="live-dot"></span> API real, sem simulação<p>Identidade, políticas e execução.<br>Você no controle de cada etapa.</p><a href="/docs" target="_blank" rel="noopener">Explorar API ↗</a></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><div>Plataforma <span class="slash">/</span> <span id="breadcrumb">Visão geral</span></div><div class="top-actions"><span id="connection-status" class="connection">Desconectado</span><button id="connect" class="button small">Conectar API</button><button id="disconnect" class="button ghost small" hidden>Sair</button></div></header>
+    <main id="content" tabindex="-1">
+      <div id="notice" role="alert" hidden></div>
+      <section id="view" aria-live="polite"></section>
+    </main>
+    <footer>AI Agent Harness <span>Execução observável. Autonomia com limites.</span></footer>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-header"><h2 id="modal-title"></h2><button id="close-modal" class="button ghost" aria-label="Fechar janela">✕</button></div><div id="modal-error" role="alert" hidden></div><div id="modal-body"></div></dialog>
+</body>
+</html>
